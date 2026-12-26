@@ -3,32 +3,64 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#f6f7f8">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" media="(prefers-color-scheme: light)" content="#f6f7f8">
+<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#13171e">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <title>AGY Switch</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%2312171f'/%3E%3Cpath d='M32 15L47 47H39.5L32 31L24.5 47H17L32 15Z' fill='%23f6f7f8'/%3E%3C/svg%3E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23141923'/%3E%3Cpath d='M32 15L47 47H39.5L32 31L24.5 47H17L32 15Z' fill='%23f6f7f8'/%3E%3C/svg%3E">
 <style>
   :root {
     --bg: #f6f7f8;
-    --surface: #ffffff;
-    --surface-hover: #f0f2f5;
-    --ink: #12171f;
-    --muted: #5d6776;
-    --faint: #8b95a5;
-    --line: #e2e6eb;
-    --border: #cfd6df;
-    --border-hover: #aeb8c6;
+    --frame: #ffffff;
+    --frame-border: #dfe4ea;
+    --line: #e7ebf0;
+    --btn-bg: #f7f8fa;
+    --btn-hover: #eef1f5;
+    --border: #d2d8e1;
+    --border-hover: #adb7c5;
+    --input-bg: #ffffff;
+    --ink: #141923;
+    --ink-hover: #252d3c;
+    --on-ink: #f8f9fb;
+    --muted: #5c6675;
+    --faint: #8a94a4;
     --live: #0f9d6c;
     --busy: #d97706;
     --danger: #c62828;
+    --danger-fill: #c62828;
+    --danger-fill-hover: #a81f1f;
     --danger-tint: #fdf2f2;
-    --danger-border: #ebbaba;
-    --font-sans: "IBM Plex Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-    --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+    --danger-border: #eab6b6;
+    --font-sans: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #13171e;
+      --frame: #1b2029;
+      --frame-border: #2b3240;
+      --line: #282f3c;
+      --btn-bg: #232934;
+      --btn-hover: #2b3240;
+      --border: #363f4f;
+      --border-hover: #4b576b;
+      --input-bg: #141921;
+      --ink: #edf1f7;
+      --ink-hover: #dbe2ec;
+      --on-ink: #13171e;
+      --muted: #98a2b3;
+      --faint: #697487;
+      --live: #22c58b;
+      --busy: #f59e0b;
+      --danger: #f06060;
+      --danger-fill: #c93030;
+      --danger-fill-hover: #b22626;
+      --danger-tint: rgba(240, 96, 96, 0.12);
+      --danger-border: rgba(240, 96, 96, 0.4);
+    }
   }
 
   *, *::before, *::after {
@@ -50,30 +82,34 @@
     background: var(--bg);
     color: var(--ink);
     font-family: var(--font-sans);
-    font-feature-settings: "tnum" 1;
     -webkit-font-smoothing: antialiased;
     padding:
-      max(28px, env(safe-area-inset-top))
-      max(20px, env(safe-area-inset-right))
-      max(28px, env(safe-area-inset-bottom))
-      max(20px, env(safe-area-inset-left));
+      max(24px, env(safe-area-inset-top))
+      max(18px, env(safe-area-inset-right))
+      max(24px, env(safe-area-inset-bottom))
+      max(18px, env(safe-area-inset-left));
     display: flex;
     align-items: center;
     justify-content: center;
   }
 
-  .wrap {
+  .frame {
     width: 100%;
-    max-width: 348px;
+    max-width: 360px;
+    background: var(--frame);
+    border: 1px solid var(--frame-border);
+    border-radius: 14px;
+    padding: 22px;
     display: flex;
     flex-direction: column;
-    gap: 22px;
+    gap: 20px;
   }
 
   .top {
     display: flex;
     align-items: center;
     justify-content: space-between;
+    gap: 12px;
     font-size: 13px;
     color: var(--muted);
   }
@@ -84,6 +120,14 @@
     gap: 7px;
     font-weight: 500;
     color: var(--ink);
+  }
+
+  .host {
+    font-size: 12.5px;
+    color: var(--faint);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
   }
 
   .dot {
@@ -117,10 +161,10 @@
 
   .handle {
     margin: 0;
-    font-size: 26px;
+    font-size: 24px;
     font-weight: 600;
-    letter-spacing: -0.03em;
-    line-height: 1.15;
+    letter-spacing: -0.025em;
+    line-height: 1.2;
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
@@ -134,33 +178,24 @@
   .sub {
     margin: 0;
     font-size: 13.5px;
+    line-height: 1.35;
     color: var(--muted);
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
   }
 
-  .stats {
-    margin-top: 6px;
-    display: flex;
-    gap: 16px;
-    font-size: 12.5px;
-    color: var(--faint);
-  }
-
   .divider {
     height: 1px;
     background: var(--line);
-    margin: -2px 0;
   }
 
   .actions {
     display: flex;
     flex-direction: column;
-    gap: 12px;
+    gap: 10px;
   }
 
-  /* Every interactive action is unmistakably a button */
   .btn {
     appearance: none;
     font-family: var(--font-sans);
@@ -171,7 +206,7 @@
     padding: 0 14px;
     border-radius: 9px;
     border: 1px solid var(--border);
-    background: var(--surface);
+    background: var(--btn-bg);
     color: var(--ink);
     cursor: pointer;
     text-decoration: none;
@@ -179,12 +214,11 @@
     align-items: center;
     justify-content: center;
     gap: 7px;
-    box-shadow: 0 1px 1px rgba(18, 23, 31, 0.04);
     transition: background-color 110ms ease, border-color 110ms ease, color 110ms ease, transform 70ms ease, opacity 110ms ease;
   }
 
   .btn:hover:not(:disabled) {
-    background: var(--surface-hover);
+    background: var(--btn-hover);
     border-color: var(--border-hover);
   }
 
@@ -202,8 +236,7 @@
     background: transparent;
     border-color: var(--line);
     color: var(--faint);
-    box-shadow: none;
-    opacity: 0.7;
+    opacity: 0.72;
     cursor: not-allowed;
   }
 
@@ -211,20 +244,20 @@
     width: 100%;
     min-height: 46px;
     background: var(--ink);
-    color: var(--surface);
+    color: var(--on-ink);
     border-color: var(--ink);
     font-weight: 500;
   }
 
   .btn-primary:hover:not(:disabled) {
-    background: #232b38;
-    border-color: #232b38;
+    background: var(--ink-hover);
+    border-color: var(--ink-hover);
   }
 
   .btn-primary:disabled {
     background: var(--ink);
     border-color: var(--ink);
-    color: var(--surface);
+    color: var(--on-ink);
     opacity: 0.35;
   }
 
@@ -247,19 +280,19 @@
   .btn-danger:hover:not(:disabled) {
     background: var(--danger-tint);
     border-color: var(--danger-border);
-    color: #a61e1e;
+    color: var(--danger);
   }
 
   .btn-danger.armed {
-    background: var(--danger);
-    border-color: var(--danger);
-    color: var(--surface);
+    background: var(--danger-fill);
+    border-color: var(--danger-fill);
+    color: #ffffff;
   }
 
   .btn-danger.armed:hover:not(:disabled) {
-    background: #ab2020;
-    border-color: #ab2020;
-    color: var(--surface);
+    background: var(--danger-fill-hover);
+    border-color: var(--danger-fill-hover);
+    color: #ffffff;
   }
 
   .btn-danger:disabled {
@@ -270,9 +303,6 @@
     display: flex;
     flex-direction: column;
     gap: 10px;
-    padding-bottom: 16px;
-    margin-bottom: 4px;
-    border-bottom: 1px solid var(--line);
   }
 
   .flow-head {
@@ -297,7 +327,7 @@
     flex: 1;
     min-width: 0;
     min-height: 44px;
-    background: var(--surface);
+    background: var(--input-bg);
     border: 1px solid var(--border);
     border-radius: 9px;
     padding: 0 12px;
@@ -340,10 +370,13 @@
   }
 
   .msg {
-    min-height: 18px;
     font-size: 12.5px;
     line-height: 1.4;
     color: var(--muted);
+  }
+
+  .msg:empty {
+    display: none;
   }
 
   .msg.err {
@@ -361,19 +394,18 @@
 </style>
 </head>
 <body>
-<main class="wrap" aria-label="Antigravity daemon account switcher">
+<main class="frame" aria-label="Antigravity daemon account switcher">
   <header class="top">
     <span class="status">
       <span id="dot" class="dot" aria-hidden="true"></span>
       <span id="stateLabel">Checking</span>
     </span>
-    <span id="hostTag"></span>
+    <span id="hostTag" class="host"></span>
   </header>
 
   <section class="identity" aria-live="polite">
     <h1 id="handle" class="handle empty">—</h1>
     <p id="sub" class="sub">Connecting</p>
-    <div id="stats" class="stats" hidden></div>
   </section>
 
   <div class="divider" aria-hidden="true"></div>
@@ -406,23 +438,6 @@ function setMsg(text, kind = '') {
   const el = document.getElementById('msg');
   el.textContent = text || '';
   el.className = 'msg' + (kind ? ' ' + kind : '');
-}
-
-function fmtUptime(sinceStr) {
-  if (!sinceStr) return '';
-  const cleaned = sinceStr
-    .replace(/^[A-Za-z]+\s+/, '')
-    .replace(/\s+([+-]\d{2})(\d{2})?$/, (_, h, m) => `${h}:${m || '00'}`)
-    .replace(' ', 'T');
-  const t = Date.parse(cleaned);
-  if (isNaN(t)) return '';
-  const s = Math.max(0, Math.floor((Date.now() - t) / 1000));
-  if (s < 60) return `${s}s`;
-  const m = Math.floor(s / 60);
-  if (m < 60) return `${m}m`;
-  const h = Math.floor(m / 60);
-  if (h < 24) return `${h}h ${m % 60}m`;
-  return `${Math.floor(h / 24)}d ${h % 24}h`;
 }
 
 function disarmLogout() {
@@ -478,7 +493,6 @@ function renderStatus() {
 
   const handle = document.getElementById('handle');
   const sub = document.getElementById('sub');
-  const stats = document.getElementById('stats');
 
   if (data.active_id) {
     handle.textContent = data.active_id;
@@ -488,19 +502,6 @@ function renderStatus() {
     handle.textContent = on ? 'Signed in' : 'No account';
     handle.className = 'handle empty';
     sub.textContent = on ? 'Daemon active' : 'Daemon stopped';
-  }
-
-  const items = [];
-  if (on && data.memory_mb != null) items.push(`<span>${data.memory_mb} MB</span>`);
-  const up = on ? fmtUptime(data.since) : '';
-  if (up) items.push(`<span>${up}</span>`);
-
-  if (items.length) {
-    stats.innerHTML = items.join('');
-    stats.hidden = false;
-  } else {
-    stats.innerHTML = '';
-    stats.hidden = true;
   }
 }
 
@@ -550,6 +551,12 @@ function renderPrimary() {
 }
 
 function renderControls() {
+  const controlsEl = document.getElementById('controls');
+  controlsEl.hidden = Boolean(loginUrl);
+  if (loginUrl) {
+    return;
+  }
+
   const ready = Boolean(data);
   const on = Boolean(data && data.state === 'active');
   const signedIn = Boolean(data && (data.active_id || data.email));
@@ -560,7 +567,7 @@ function renderControls() {
   const outLabel = busyAction === 'logout' ? 'Signing out…'
     : (logoutArmed ? 'Confirm' : 'Sign out');
 
-  document.getElementById('controls').innerHTML = `
+  controlsEl.innerHTML = `
     <button type="button" class="btn" ${busy || !ready ? 'disabled' : ''} onclick="doAction('${on ? 'restart' : 'start'}')">${powerLabel}</button>
     <button type="button" class="btn" ${busy || !on ? 'disabled' : ''} onclick="doAction('stop')">${stopLabel}</button>
     <button type="button" class="btn btn-danger${logoutArmed ? ' armed' : ''}" ${busy || (!on && !signedIn) ? 'disabled' : ''} onclick="handleLogoutClick()">${outLabel}</button>
