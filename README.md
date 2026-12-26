@@ -2,6 +2,10 @@
 
 A lightweight, single-binary Rust web UI and HTTP switcher for the official Antigravity CLI remote-control daemon (`antigravity-cli-daemon.service`).
 
+<p align="center">
+  <img src="docs/screenshot.png" alt="agy-switch web UI preview" width="520" />
+</p>
+
 It wraps only `agy remote-control status`, `agy login --no-browser` (over a PTY), `agy logout`, and `systemctl --user` — identical to switching accounts manually over SSH, with a clean mobile-friendly interface.
 
 ## Features
