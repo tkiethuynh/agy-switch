@@ -1,0 +1,756 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f6f7f8">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<title>AGY Switch</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%2312171f'/%3E%3Cpath d='M32 15L47 47H39.5L32 31L24.5 47H17L32 15Z' fill='%23f6f7f8'/%3E%3C/svg%3E">
+<style>
+  :root {
+    --bg: #f6f7f8;
+    --surface: #ffffff;
+    --surface-hover: #f0f2f5;
+    --ink: #12171f;
+    --muted: #5d6776;
+    --faint: #8b95a5;
+    --line: #e2e6eb;
+    --border: #cfd6df;
+    --border-hover: #aeb8c6;
+    --live: #0f9d6c;
+    --busy: #d97706;
+    --danger: #c62828;
+    --danger-tint: #fdf2f2;
+    --danger-border: #ebbaba;
+    --font-sans: "IBM Plex Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  }
+
+  *, *::before, *::after {
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  [hidden] {
+    display: none !important;
+  }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+  }
+
+  body {
+    min-height: 100dvh;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: var(--font-sans);
+    font-feature-settings: "tnum" 1;
+    -webkit-font-smoothing: antialiased;
+    padding:
+      max(28px, env(safe-area-inset-top))
+      max(20px, env(safe-area-inset-right))
+      max(28px, env(safe-area-inset-bottom))
+      max(20px, env(safe-area-inset-left));
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .wrap {
+    width: 100%;
+    max-width: 348px;
+    display: flex;
+    flex-direction: column;
+    gap: 22px;
+  }
+
+  .top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 13px;
+    color: var(--muted);
+  }
+
+  .status {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    font-weight: 500;
+    color: var(--ink);
+  }
+
+  .dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--faint);
+    flex-shrink: 0;
+  }
+
+  .dot.on {
+    background: var(--live);
+  }
+
+  .dot.busy {
+    background: var(--busy);
+    animation: pulse 1.1s ease-in-out infinite;
+  }
+
+  @keyframes pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.3; }
+  }
+
+  .identity {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    min-width: 0;
+  }
+
+  .handle {
+    margin: 0;
+    font-size: 26px;
+    font-weight: 600;
+    letter-spacing: -0.03em;
+    line-height: 1.15;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .handle.empty {
+    color: var(--muted);
+    font-weight: 500;
+  }
+
+  .sub {
+    margin: 0;
+    font-size: 13.5px;
+    color: var(--muted);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .stats {
+    margin-top: 6px;
+    display: flex;
+    gap: 16px;
+    font-size: 12.5px;
+    color: var(--faint);
+  }
+
+  .divider {
+    height: 1px;
+    background: var(--line);
+    margin: -2px 0;
+  }
+
+  .actions {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  /* Every interactive action is unmistakably a button */
+  .btn {
+    appearance: none;
+    font-family: var(--font-sans);
+    font-size: 14px;
+    font-weight: 500;
+    line-height: 1.1;
+    min-height: 44px;
+    padding: 0 14px;
+    border-radius: 9px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--ink);
+    cursor: pointer;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    box-shadow: 0 1px 1px rgba(18, 23, 31, 0.04);
+    transition: background-color 110ms ease, border-color 110ms ease, color 110ms ease, transform 70ms ease, opacity 110ms ease;
+  }
+
+  .btn:hover:not(:disabled) {
+    background: var(--surface-hover);
+    border-color: var(--border-hover);
+  }
+
+  .btn:active:not(:disabled) {
+    transform: translateY(1px);
+  }
+
+  .btn:focus-visible,
+  .input:focus-visible {
+    outline: 2px solid var(--ink);
+    outline-offset: 2px;
+  }
+
+  .btn:disabled {
+    background: transparent;
+    border-color: var(--line);
+    color: var(--faint);
+    box-shadow: none;
+    opacity: 0.7;
+    cursor: not-allowed;
+  }
+
+  .btn-primary {
+    width: 100%;
+    min-height: 46px;
+    background: var(--ink);
+    color: var(--surface);
+    border-color: var(--ink);
+    font-weight: 500;
+  }
+
+  .btn-primary:hover:not(:disabled) {
+    background: #232b38;
+    border-color: #232b38;
+  }
+
+  .btn-primary:disabled {
+    background: var(--ink);
+    border-color: var(--ink);
+    color: var(--surface);
+    opacity: 0.35;
+  }
+
+  .btn-sm {
+    min-height: 32px;
+    padding: 0 11px;
+    font-size: 12.5px;
+    border-radius: 7px;
+    color: var(--muted);
+  }
+
+  .btn-sm:hover:not(:disabled) {
+    color: var(--ink);
+  }
+
+  .btn-danger {
+    color: var(--danger);
+  }
+
+  .btn-danger:hover:not(:disabled) {
+    background: var(--danger-tint);
+    border-color: var(--danger-border);
+    color: #a61e1e;
+  }
+
+  .btn-danger.armed {
+    background: var(--danger);
+    border-color: var(--danger);
+    color: var(--surface);
+  }
+
+  .btn-danger.armed:hover:not(:disabled) {
+    background: #ab2020;
+    border-color: #ab2020;
+    color: var(--surface);
+  }
+
+  .btn-danger:disabled {
+    color: var(--faint);
+  }
+
+  .flow {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding-bottom: 16px;
+    margin-bottom: 4px;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .flow-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .flow-title {
+    font-size: 13.5px;
+    font-weight: 500;
+    color: var(--ink);
+  }
+
+  .input-row {
+    display: flex;
+    gap: 8px;
+  }
+
+  .input {
+    flex: 1;
+    min-width: 0;
+    min-height: 44px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    padding: 0 12px;
+    color: var(--ink);
+    font-family: var(--font-mono);
+    font-size: 13px;
+  }
+
+  .input:hover {
+    border-color: var(--border-hover);
+  }
+
+  .input::placeholder {
+    font-family: var(--font-sans);
+    color: var(--faint);
+  }
+
+  .btn-paste {
+    flex-shrink: 0;
+    padding: 0 13px;
+    font-size: 13px;
+  }
+
+  .controls {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+  }
+
+  .controls .btn {
+    min-height: 42px;
+    font-size: 13.5px;
+    padding: 0 8px;
+  }
+
+  .icon {
+    width: 14px;
+    height: 14px;
+    flex-shrink: 0;
+  }
+
+  .msg {
+    min-height: 18px;
+    font-size: 12.5px;
+    line-height: 1.4;
+    color: var(--muted);
+  }
+
+  .msg.err {
+    color: var(--danger);
+  }
+
+  .msg.ok {
+    color: var(--live);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .dot.busy { animation: none; }
+    .btn { transition: none; }
+  }
+</style>
+</head>
+<body>
+<main class="wrap" aria-label="Antigravity daemon account switcher">
+  <header class="top">
+    <span class="status">
+      <span id="dot" class="dot" aria-hidden="true"></span>
+      <span id="stateLabel">Checking</span>
+    </span>
+    <span id="hostTag"></span>
+  </header>
+
+  <section class="identity" aria-live="polite">
+    <h1 id="handle" class="handle empty">—</h1>
+    <p id="sub" class="sub">Connecting</p>
+    <div id="stats" class="stats" hidden></div>
+  </section>
+
+  <div class="divider" aria-hidden="true"></div>
+
+  <section class="actions">
+    <div id="primaryArea"></div>
+    <div id="controls" class="controls"></div>
+    <div id="msg" class="msg" role="status"></div>
+  </section>
+</main>
+
+<script>
+let busy = false;
+let busyAction = '';
+let data = null;
+let loginUrl = null;
+let codeVal = '';
+let logoutArmed = false;
+let logoutTimer = null;
+
+function escapeAttr(str) {
+  return String(str)
+    .replace(/&/g, '&amp;')
+    .replace(/"/g, '&quot;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;');
+}
+
+function setMsg(text, kind = '') {
+  const el = document.getElementById('msg');
+  el.textContent = text || '';
+  el.className = 'msg' + (kind ? ' ' + kind : '');
+}
+
+function fmtUptime(sinceStr) {
+  if (!sinceStr) return '';
+  const cleaned = sinceStr
+    .replace(/^[A-Za-z]+\s+/, '')
+    .replace(/\s+([+-]\d{2})(\d{2})?$/, (_, h, m) => `${h}:${m || '00'}`)
+    .replace(' ', 'T');
+  const t = Date.parse(cleaned);
+  if (isNaN(t)) return '';
+  const s = Math.max(0, Math.floor((Date.now() - t) / 1000));
+  if (s < 60) return `${s}s`;
+  const m = Math.floor(s / 60);
+  if (m < 60) return `${m}m`;
+  const h = Math.floor(m / 60);
+  if (h < 24) return `${h}h ${m % 60}m`;
+  return `${Math.floor(h / 24)}d ${h % 24}h`;
+}
+
+function disarmLogout() {
+  if (logoutTimer) {
+    clearTimeout(logoutTimer);
+    logoutTimer = null;
+  }
+  if (logoutArmed) {
+    logoutArmed = false;
+    renderControls();
+  }
+}
+
+function renderStatus() {
+  const dot = document.getElementById('dot');
+  const label = document.getElementById('stateLabel');
+
+  if (!data) {
+    dot.className = 'dot busy';
+    label.textContent = 'Checking';
+    return;
+  }
+
+  const hostTag = document.getElementById('hostTag');
+  if (data.host) {
+    hostTag.textContent = data.host;
+    document.title = `AGY Switch (${data.host})`;
+  } else {
+    hostTag.textContent = '';
+    document.title = 'AGY Switch';
+  }
+
+  const on = data.state === 'active';
+  if (busy) {
+    dot.className = 'dot busy';
+    label.textContent = 'Working';
+  } else if (on) {
+    dot.className = 'dot on';
+    label.textContent = 'Running';
+  } else if (data.state === 'activating' || data.state === 'reloading') {
+    dot.className = 'dot busy';
+    label.textContent = 'Starting';
+  } else if (data.state === 'deactivating') {
+    dot.className = 'dot busy';
+    label.textContent = 'Stopping';
+  } else if (data.state === 'failed') {
+    dot.className = 'dot';
+    label.textContent = 'Failed';
+  } else {
+    dot.className = 'dot';
+    label.textContent = 'Stopped';
+  }
+
+  const handle = document.getElementById('handle');
+  const sub = document.getElementById('sub');
+  const stats = document.getElementById('stats');
+
+  if (data.active_id) {
+    handle.textContent = data.active_id;
+    handle.className = 'handle';
+    sub.textContent = data.email || 'Signed in';
+  } else {
+    handle.textContent = on ? 'Signed in' : 'No account';
+    handle.className = 'handle empty';
+    sub.textContent = on ? 'Daemon active' : 'Daemon stopped';
+  }
+
+  const items = [];
+  if (on && data.memory_mb != null) items.push(`<span>${data.memory_mb} MB</span>`);
+  const up = on ? fmtUptime(data.since) : '';
+  if (up) items.push(`<span>${up}</span>`);
+
+  if (items.length) {
+    stats.innerHTML = items.join('');
+    stats.hidden = false;
+  } else {
+    stats.innerHTML = '';
+    stats.hidden = true;
+  }
+}
+
+function renderPrimary() {
+  const primary = document.getElementById('primaryArea');
+  const ready = Boolean(data);
+
+  if (!loginUrl) {
+    const label = busyAction === 'login-start'
+      ? 'Preparing link…'
+      : (data && data.active_id ? 'Switch account' : 'Sign in with Google');
+    primary.innerHTML = `<button type="button" class="btn btn-primary" ${busy || !ready ? 'disabled' : ''} onclick="startLogin()">${label}</button>`;
+    return;
+  }
+
+  const submitLabel = busyAction === 'login-submit' ? 'Signing in…' : 'Complete sign-in';
+  primary.innerHTML = `
+    <div class="flow">
+      <div class="flow-head">
+        <span class="flow-title">Sign in with Google</span>
+        <button type="button" class="btn btn-sm" ${busy ? 'disabled' : ''} onclick="cancelLoginFlow()">Cancel</button>
+      </div>
+      <a class="btn" href="${escapeAttr(loginUrl)}" target="_blank" rel="noopener noreferrer">
+        <span>Open Google sign-in</span>
+        <svg class="icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M6 3.5H3.5v9h9V10"/>
+          <path d="M8.5 7.5 13 3m0 0H9.5M13 3v3.5"/>
+        </svg>
+      </a>
+      <div class="input-row">
+        <input
+          id="codeInput"
+          class="input"
+          type="text"
+          autocomplete="off"
+          autocapitalize="off"
+          spellcheck="false"
+          placeholder="Paste code or callback URL"
+          value="${escapeAttr(codeVal)}"
+          oninput="codeVal = this.value"
+          onkeydown="if (event.key === 'Enter') submitLogin()"
+        >
+        <button type="button" class="btn btn-paste" ${busy ? 'disabled' : ''} onclick="pasteFromClipboard()">Paste</button>
+      </div>
+      <button type="button" class="btn btn-primary" ${busy ? 'disabled' : ''} onclick="submitLogin()">${submitLabel}</button>
+    </div>`;
+}
+
+function renderControls() {
+  const ready = Boolean(data);
+  const on = Boolean(data && data.state === 'active');
+  const signedIn = Boolean(data && (data.active_id || data.email));
+  const powerLabel = busyAction === 'restart' ? 'Restarting…'
+    : busyAction === 'start' ? 'Starting…'
+    : (on ? 'Restart' : 'Start');
+  const stopLabel = busyAction === 'stop' ? 'Stopping…' : 'Stop';
+  const outLabel = busyAction === 'logout' ? 'Signing out…'
+    : (logoutArmed ? 'Confirm' : 'Sign out');
+
+  document.getElementById('controls').innerHTML = `
+    <button type="button" class="btn" ${busy || !ready ? 'disabled' : ''} onclick="doAction('${on ? 'restart' : 'start'}')">${powerLabel}</button>
+    <button type="button" class="btn" ${busy || !on ? 'disabled' : ''} onclick="doAction('stop')">${stopLabel}</button>
+    <button type="button" class="btn btn-danger${logoutArmed ? ' armed' : ''}" ${busy || (!on && !signedIn) ? 'disabled' : ''} onclick="handleLogoutClick()">${outLabel}</button>
+  `;
+}
+
+function render() {
+  renderStatus();
+  renderPrimary();
+  renderControls();
+}
+
+async function api(path, body) {
+  const opts = body !== undefined
+    ? { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }
+    : { method: 'GET' };
+  const res = await fetch(path, opts);
+  const json = await res.json();
+  if (!res.ok) throw new Error(json.error || `Request failed (${res.status})`);
+  return json;
+}
+
+async function refresh() {
+  try {
+    data = await api('/api/status');
+    render();
+  } catch (e) {
+    setMsg(e.message, 'err');
+  }
+}
+
+async function startLogin() {
+  if (busy) return;
+  disarmLogout();
+  busy = true;
+  busyAction = 'login-start';
+  setMsg('');
+  render();
+  try {
+    const res = await api('/api/login/start', {});
+    loginUrl = res.url;
+    codeVal = '';
+    setMsg('Open Google sign-in, then paste the code below.');
+  } catch (e) {
+    setMsg(e.message, 'err');
+  } finally {
+    busy = false;
+    busyAction = '';
+    render();
+  }
+}
+
+async function cancelLoginFlow() {
+  if (busy || !loginUrl) return;
+  busy = true;
+  busyAction = 'login-cancel';
+  setMsg('');
+  render();
+  try {
+    await api('/api/login/cancel', {});
+    loginUrl = null;
+    codeVal = '';
+    setMsg('');
+  } catch (e) {
+    setMsg(e.message, 'err');
+  } finally {
+    busy = false;
+    busyAction = '';
+    render();
+  }
+}
+
+async function pasteFromClipboard() {
+  const input = document.getElementById('codeInput');
+  if (!navigator.clipboard || !navigator.clipboard.readText) {
+    setMsg('Paste directly into the field.', 'err');
+    if (input) input.focus();
+    return;
+  }
+  try {
+    const text = (await navigator.clipboard.readText()).trim();
+    if (!text) {
+      setMsg('Clipboard is empty.', 'err');
+      return;
+    }
+    codeVal = text;
+    if (input) {
+      input.value = text;
+      input.focus();
+    }
+    setMsg('Code pasted. Select Complete sign-in to continue.');
+  } catch (_) {
+    setMsg('Allow clipboard access or paste directly into the field.', 'err');
+    if (input) input.focus();
+  }
+}
+
+async function submitLogin() {
+  if (busy || !loginUrl) return;
+  const el = document.getElementById('codeInput');
+  const code = (el ? el.value : codeVal).trim();
+  if (!code) {
+    setMsg('Paste the code or callback URL first.', 'err');
+    if (el) el.focus();
+    return;
+  }
+  busy = true;
+  busyAction = 'login-submit';
+  setMsg('Signing in and restarting daemon…');
+  render();
+  try {
+    const res = await api('/api/login/submit', { code });
+    loginUrl = null;
+    codeVal = '';
+    data = res.status;
+    setMsg(`Switched to ${data.active_id || 'new account'}`, 'ok');
+  } catch (e) {
+    setMsg(e.message, 'err');
+  } finally {
+    busy = false;
+    busyAction = '';
+    await refresh();
+  }
+}
+
+function handleLogoutClick() {
+  if (busy) return;
+  if (!logoutArmed) {
+    logoutArmed = true;
+    setMsg('Select Confirm to sign out and stop daemon.');
+    renderControls();
+    logoutTimer = setTimeout(() => {
+      logoutArmed = false;
+      setMsg('');
+      renderControls();
+    }, 4500);
+    return;
+  }
+  disarmLogout();
+  doAction('logout');
+}
+
+const ACTION_DONE = {
+  start: 'Daemon started',
+  restart: 'Daemon restarted',
+  stop: 'Daemon stopped',
+  logout: 'Signed out'
+};
+
+async function doAction(action) {
+  if (busy) return;
+  disarmLogout();
+  busy = true;
+  busyAction = action;
+  setMsg('');
+  render();
+  try {
+    const res = await api(`/api/daemon/${action}`, {});
+    data = res.status;
+    setMsg(ACTION_DONE[action] || 'Done', 'ok');
+  } catch (e) {
+    setMsg(e.message, 'err');
+  } finally {
+    busy = false;
+    busyAction = '';
+    await refresh();
+  }
+}
+
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState === 'visible' && loginUrl && !codeVal && !busy) {
+    const el = document.getElementById('codeInput');
+    if (el) el.focus();
+  }
+});
+
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape') {
+    if (logoutArmed) {
+      disarmLogout();
+      setMsg('');
+    } else if (loginUrl && !busy) {
+      cancelLoginFlow();
+    }
+  }
+});
+
+render();
+refresh();
+setInterval(() => { if (!busy && !loginUrl) refresh(); }, 15000);
+</script>
+</body>
+</html>

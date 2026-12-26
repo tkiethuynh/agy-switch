@@ -1,0 +1,18 @@
+[Unit]
+Description=Antigravity Remote Control Account Switcher
+After=network-online.target
+StartLimitIntervalSec=0
+
+[Service]
+Type=simple
+# Default TCP mode (127.0.0.1:8080):
+# ExecStart=%h/.local/bin/agy-switch --listen 127.0.0.1:8080
+#
+# Unix socket mode (for nginx / reverse proxy):
+Environment="AGY_SWITCH_SOCK=%t/agy-switch.sock"
+ExecStart=%h/.local/bin/agy-switch
+Restart=always
+RestartSec=3
+
+[Install]
+WantedBy=default.target
