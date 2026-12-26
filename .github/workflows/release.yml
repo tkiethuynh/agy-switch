@@ -70,8 +70,10 @@ jobs:
       - name: Publish GitHub Release
         env:
           GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
           TAG: ${{ github.ref_name }}
         run: |
           gh release create "$TAG" dist/* \
+            --repo "$REPO" \
             --title "$TAG" \
             --generate-notes
